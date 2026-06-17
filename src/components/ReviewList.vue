@@ -1,10 +1,21 @@
 <template>
   <div class="review-list">
     <h3>{{ title }}</h3>
+    <div v-if="tagStats.length" class="tag-distribution">
+      <span v-for="stat in tagStats" :key="stat.tag" class="tag-stat">
+        {{ stat.tag }} ({{ stat.count }})
+      </span>
+    </div>
     <article v-for="review in reviews" :key="review.id" class="review-item">
-      <div>
-        <strong>{{ review[nameKey] }}</strong>
+      <div class="review-header">
+        <div class="review-header-left">
+          <strong>{{ review[nameKey] }}</strong>
+          <span class="auth-badge" v-if="review.isAuthenticated">已认证服务</span>
+        </div>
         <span>{{ review.score }} ★ · {{ review.date }}</span>
+      </div>
+      <div v-if="review.tags && review.tags.length" class="review-tags">
+        <span v-for="tag in review.tags" :key="tag" class="tag-pill">{{ tag }}</span>
       </div>
       <p>{{ review.text }}</p>
     </article>
@@ -13,7 +24,10 @@
 </template>
 
 <script setup>
-defineProps({
+import { computed } from 'vue';
+import { tagDistribution } from '../services/petShareService';
+
+const props = defineProps({
   title: {
     type: String,
     required: true,
@@ -27,4 +41,6 @@ defineProps({
     required: true,
   },
 });
+
+const tagStats = computed(() => tagDistribution(props.reviews));
 </script>

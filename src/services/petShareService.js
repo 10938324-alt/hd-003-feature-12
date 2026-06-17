@@ -51,7 +51,23 @@ export function selectSitterForRequest(requests, requestId, sitterId) {
   );
 }
 
-export function addOwnerReview(sitters, sitterId, review) {
+export function completeRequest(requests, requestId) {
+  return requests.map((request) =>
+    request.id === requestId
+      ? {
+          ...request,
+          status: '已完成',
+        }
+      : request,
+  );
+}
+
+export function isRequestCompleted(requests, requestId) {
+  const request = requests.find((r) => r.id === requestId);
+  return request?.status === '已完成';
+}
+
+export function addOwnerReview(sitters, sitterId, review, isAuthenticated = false) {
   return sitters.map((sitter) =>
     sitter.id === sitterId
       ? {
@@ -64,6 +80,8 @@ export function addOwnerReview(sitters, sitterId, review) {
               from: review.from.trim(),
               score: Number(review.score),
               text: review.text.trim(),
+              tags: [...(review.tags || [])],
+              isAuthenticated,
               date: today(),
             },
           ],
@@ -72,7 +90,7 @@ export function addOwnerReview(sitters, sitterId, review) {
   );
 }
 
-export function addOwnerCounterReview(sitters, sitterId, review) {
+export function addOwnerCounterReview(sitters, sitterId, review, isAuthenticated = false) {
   return sitters.map((sitter) =>
     sitter.id === sitterId
       ? {
@@ -84,6 +102,8 @@ export function addOwnerCounterReview(sitters, sitterId, review) {
               owner: review.owner.trim(),
               score: Number(review.score),
               text: review.text.trim(),
+              tags: [...(review.tags || [])],
+              isAuthenticated,
               date: today(),
             },
           ],
@@ -108,6 +128,18 @@ export function positiveRate(reviews) {
 
   const positiveCount = reviews.filter((review) => Number(review.score) >= 4).length;
   return Number(((positiveCount / reviews.length) * 100).toFixed(0));
+}
+
+export function tagDistribution(reviews) {
+  const distribution = {};
+  reviews.forEach((review) => {
+    (review.tags || []).forEach((tag) => {
+      distribution[tag] = (distribution[tag] || 0) + 1;
+    });
+  });
+  return Object.entries(distribution)
+    .sort((a, b) => b[1] - a[1])
+    .map(([tag, count]) => ({ tag, count }));
 }
 
 export function sitterRankScore(sitter) {

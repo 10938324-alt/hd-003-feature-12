@@ -355,6 +355,11 @@ textarea {
   color: #1f6a49;
 }
 
+.status-completed {
+  background: #e6f0fa;
+  color: #1e5a9e;
+}
+
 .meta-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -605,6 +610,127 @@ textarea {
   }
 }
 
+.tags-section {
+  display: grid;
+  gap: 8px;
+}
+
+.tags-label {
+  color: #4d5f55;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.tags-label .required {
+  color: #d64545;
+}
+
+.error-text {
+  color: #d64545;
+  font-size: 13px;
+  margin: 0;
+}
+
+.tag-distribution {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tag-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: #eef6f1;
+  color: #1f6a49;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+}
+
+.review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.review-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.review-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.review-tags .tag-pill {
+  border-radius: 999px;
+  background: #f0f7f3;
+  color: #2f6f53;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+}
+
+.auth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #2f8f68, #1f6a49);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 10px;
+  letter-spacing: 0.3px;
+}
+
+.review-form h3 .auth-badge {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.review-select-box {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid #e4ece6;
+  padding-top: 16px;
+}
+
+.review-select-box label {
+  color: #4d5f55;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.muted-text {
+  color: #65756c;
+  font-size: 12px;
+  margin: 0;
+}
+
+.success-button {
+  background: #2f8f68;
+}
+
+.success-button:hover {
+  background: #247a54;
+}
+
+.check-pill:has(input:checked) {
+  border-color: #2f8f68;
+  background: #e8f4ed;
+  color: #1f6a49;
+}
+
 @media (max-width: 760px) {
   .app-shell {
     padding: 14px;
@@ -642,5 +768,10 @@ textarea {
 
   .small-button {
     width: 100%;
+  }
+
+  .review-header {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

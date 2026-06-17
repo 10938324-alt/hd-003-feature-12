@@ -45,6 +45,7 @@
           :sitter="selectedSitter"
           :requests="state.requests"
           @assign="assignSelectedSitter"
+          @complete="completeSelectedRequest"
           @owner-review="submitOwnerReview"
           @counter-review="submitCounterReview"
         />
@@ -66,6 +67,7 @@ import SitterList from './components/SitterList.vue';
 import {
   addOwnerCounterReview,
   addOwnerReview,
+  completeRequest,
   filterSitters,
   positiveRate,
   selectSitterForRequest,
@@ -113,12 +115,25 @@ function assignSelectedSitter(requestId) {
   state.requests = selectSitterForRequest(state.requests, requestId, selectedSitterId.value);
 }
 
+function completeSelectedRequest(requestId) {
+  if (!requestId) {
+    return;
+  }
+
+  state.requests = completeRequest(state.requests, requestId);
+}
+
 function submitOwnerReview(review) {
   if (!selectedSitterId.value) {
     return;
   }
 
-  state.sitters = addOwnerReview(state.sitters, selectedSitterId.value, review);
+  state.sitters = addOwnerReview(
+    state.sitters,
+    selectedSitterId.value,
+    review,
+    review.isAuthenticated || false,
+  );
 }
 
 function submitCounterReview(review) {
@@ -126,7 +141,12 @@ function submitCounterReview(review) {
     return;
   }
 
-  state.sitters = addOwnerCounterReview(state.sitters, selectedSitterId.value, review);
+  state.sitters = addOwnerCounterReview(
+    state.sitters,
+    selectedSitterId.value,
+    review,
+    review.isAuthenticated || false,
+  );
 }
 
 function resetFilters() {

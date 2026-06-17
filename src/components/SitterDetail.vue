@@ -42,17 +42,57 @@
       <div class="select-box">
         <select v-model="requestId">
           <option value="">选择一个需求</option>
-          <option v-for="request in openRequests" :key="request.id" :value="request.id">
-            {{ request.ownerName }} · {{ request.petType }} · {{ request.area }}
+          <option v-for="request in assignableRequests" :key="request.id" :value="request.id">
+            {{ request.ownerName }} · {{ request.petType }} · {{ request.area }} · {{ request.status }}
           </option>
         </select>
-        <button class="primary-button small-button" type="button" :disabled="!requestId" @click="selectSitter">
+        <button
+          class="primary-button small-button"
+          type="button"
+          :disabled="!requestId || selectedRequest?.status !== '待匹配'"
+          @click="selectSitter"
+        >
           选定搭子
+        </button>
+        <button
+          v-if="selectedRequest?.status === '已选定'"
+          class="primary-button small-button success-button"
+          type="button"
+          @click="completeRequest"
+        >
+          完成服务
         </button>
       </div>
 
-      <ReviewForm title="主人评价搭子" name-label="主人称呼" @submit="emit('owner-review', $event)" />
-      <ReviewForm title="搭子反评主人" name-label="主人称呼" @submit="emit('counter-review', $event)" />
+      <div class="review-select-box">
+        <label>评价关联需求（可选）：</label>
+        <select v-model="reviewRequestId">
+          <option value="">不关联（随机评价，无认证标记）</option>
+          <option v-for="request in reviewableRequests" :key="request.id" :value="request.id">
+            {{ request.ownerName }} · {{ request.petType }} · {{ request.area }}
+            <span v-if="request.status === '已完成'"> ✓ 已完成</span>
+          </option>
+        </select>
+        <p class="muted-text" v-if="isReviewAuthenticated">
+          ✓ 该需求已完成，评价将显示「已认证服务」标记
+        </p>
+        <p class="muted-text" v-else-if="reviewRequestId && !isReviewAuthenticated">
+          ⚠ 该需求尚未完成，评价不会显示认证标记
+        </p>
+      </div>
+
+      <ReviewForm
+        title="主人评价搭子"
+        name-label="主人称呼"
+        :is-authenticated="isReviewAuthenticated"
+        @submit="submitOwnerReview"
+      />
+      <ReviewForm
+        title="搭子反评主人"
+        name-label="主人称呼"
+        :is-authenticated="isReviewAuthenticated"
+        @submit="submitCounterReview"
+      />
 
       <ReviewList title="主人评价" :reviews="sitter.ownerReviews" name-key="from" />
       <ReviewList title="搭子反评" :reviews="sitter.ownerCounterReviews" name-key="owner" />
@@ -67,7 +107,7 @@
 
 <script setup>
 import { computed, ref, watch } from 'vue';
-import { averageRating, positiveRate } from '../services/petShareService';
+import { averageRating, positiveRate, isRequestCompleted } from '../services/petShareService';
 import ReviewForm from './ReviewForm.vue';
 import ReviewList from './ReviewList.vue';
 
@@ -82,23 +122,63 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(['assign', 'owner-review', 'counter-review']);
+const emit = defineEmits(['assign', 'complete', 'owner-review', 'counter-review']);
 
 const requestId = ref('');
+const reviewRequestId = ref('');
 
-const openRequests = computed(() =>
-  props.requests.filter((request) => !request.selectedSitterId || request.selectedSitterId === props.sitter?.id),
+const assignableRequests = computed(() =>
+  props.requests.filter(
+    (request) =>
+      !request.selectedSitterId ||
+      (request.selectedSitterId === props.sitter?.id && request.status !== '已完成'),
+  ),
+);
+
+const reviewableRequests = computed(() =>
+  props.requests.filter((request) => request.selectedSitterId === props.sitter?.id),
+);
+
+const selectedRequest = computed(() =>
+  props.requests.find((request) => request.id === requestId.value) || null,
+);
+
+const isReviewAuthenticated = computed(() =>
+  reviewRequestId.value ? isRequestCompleted(props.requests, reviewRequestId.value) : false,
 );
 
 watch(
   () => props.sitter?.id,
   () => {
     requestId.value = '';
+    reviewRequestId.value = '';
   },
 );
 
 function selectSitter() {
   emit('assign', requestId.value);
   requestId.value = '';
+}
+
+function completeRequest() {
+  emit('complete', requestId.value);
+}
+
+function submitOwnerReview(review) {
+  emit('owner-review', {
+    ...review,
+    requestId: reviewRequestId.value,
+    isAuthenticated: isReviewAuthenticated.value,
+  });
+  reviewRequestId.value = '';
+}
+
+function submitCounterReview(review) {
+  emit('counter-review', {
+    ...review,
+    requestId: reviewRequestId.value,
+    isAuthenticated: isReviewAuthenticated.value,
+  });
+  reviewRequestId.value = '';
 }
 </script>

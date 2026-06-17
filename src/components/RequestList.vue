@@ -12,7 +12,13 @@
       <article v-for="request in requests" :key="request.id" class="request-card">
         <div class="card-topline">
           <strong>{{ request.petType }} · {{ request.breed }}</strong>
-          <span :class="['status', request.status === '已选定' ? 'status-done' : '']">
+          <span
+            :class="[
+              'status',
+              request.status === '已选定' ? 'status-done' : '',
+              request.status === '已完成' ? 'status-completed' : '',
+            ]"
+          >
             {{ request.status }}
           </span>
         </div>
